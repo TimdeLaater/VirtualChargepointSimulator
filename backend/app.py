@@ -7,7 +7,16 @@ from sqlalchemy import text
 
 from backend.database import async_session_factory, engine
 from backend.logging import setup_logging
-from backend.routers import backoffice_configs, charger_configs, presets
+from backend.routers import (
+    backoffice_configs,
+    charger_configs,
+    connections,
+    faults,
+    messages,
+    presets,
+    sessions,
+)
+from backend.simulator.engine import SimulatorEngine
 
 logger = structlog.stdlib.get_logger()
 
@@ -36,8 +45,11 @@ async def _retention_cleanup_loop():
 async def lifespan(app: FastAPI):
     setup_logging()
     await logger.ainfo("vcps_starting")
+    sim_engine = SimulatorEngine()
+    app.state.engine = sim_engine
     retention_task = asyncio.create_task(_retention_cleanup_loop())
     yield
+    await sim_engine.shutdown_all()
     retention_task.cancel()
     try:
         await retention_task
@@ -51,6 +63,10 @@ app = FastAPI(title="Virtual Chargepoint Simulator", version="0.1.0", lifespan=l
 app.include_router(presets.router)
 app.include_router(charger_configs.router)
 app.include_router(backoffice_configs.router)
+app.include_router(connections.router)
+app.include_router(sessions.router)
+app.include_router(messages.router)
+app.include_router(faults.router)
 
 
 @app.get("/health")
