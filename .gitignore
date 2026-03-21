@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# UV / venv
+.venv/
+
+# Environment
+.env
+.env.*
+
+# IDE
+.cursor/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+docker-commands.ipynb
+
+# PostgreSQL local data
+data/
+pgdata/
+
+# TLS certs (don't commit real certs)
+certs/*.pem
+certs/*.key
+
+# OS
+.DS_Store
+Thumbs.db

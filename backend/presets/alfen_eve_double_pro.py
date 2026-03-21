@@ -1,0 +1,38 @@
+from backend.presets.base import ChargerPreset
+
+preset = ChargerPreset(
+    preset_id="alfen_eve_double_pro",
+    display_name="Alfen Eve Double Pro-line",
+    vendor_name="Alfen",
+    model="Eve Double Pro-line",
+    firmware_version="5.8.1-4121",
+    evse_count=2,
+    connectors_per_evse=1,
+    max_power_w=11000,
+    connector_types=[
+        {"evse_id": 1, "connector_id": 1, "type": "sType2"},
+        {"evse_id": 2, "connector_id": 1, "type": "sType2"},
+    ],
+    variable_store={
+        ("ChargingStation", "Model", ""): "Eve Double Pro-line",
+        ("ChargingStation", "VendorName", ""): "Alfen",
+        ("ChargingStation", "SerialNumber", ""): "ACE00000002",
+        ("ChargingStation", "FirmwareVersion", ""): "5.8.1-4121",
+        ("Heartbeat", "Interval", ""): "60",
+        ("EVSE", "Power", "1"): "11000",
+        ("EVSE", "SupplyPhases", "1"): "3",
+        ("EVSE", "Power", "2"): "11000",
+        ("EVSE", "SupplyPhases", "2"): "3",
+        ("Connector", "Type", "1"): "sType2",
+        ("Connector", "Type", "2"): "sType2",
+        ("SmartChargingCtrlr", "Enabled", ""): "true",
+        ("SmartChargingCtrlr", "Phases3to1Switch", ""): "true",
+        ("AuthCtrlr", "Enabled", ""): "true",
+        ("AuthCtrlr", "LocalAuthorizeOffline", ""): "true",
+        ("AuthCtrlr", "LocalPreAuthorize", ""): "false",
+        ("SampledDataCtrlr", "TxUpdatedInterval", ""): "30",
+        ("SampledDataCtrlr", "TxUpdatedMeasurands", ""): "Energy.Active.Import.Register,Power.Active.Import,Current.Import,SoC",
+        ("TxCtrlr", "StopTxOnInvalidId", ""): "true",
+        ("TxCtrlr", "StopTxOnEVSideDisconnect", ""): "true",
+    },
+)

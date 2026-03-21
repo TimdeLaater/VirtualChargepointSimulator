@@ -1,0 +1,32 @@
+from backend.presets.base import ChargerPreset
+
+preset = ChargerPreset(
+    preset_id="peblar_commercial",
+    display_name="Peblar Commercial",
+    vendor_name="Peblar",
+    model="Commercial",
+    firmware_version="1.5.0",
+    evse_count=1,
+    connectors_per_evse=1,
+    max_power_w=22000,
+    connector_types=[{"evse_id": 1, "connector_id": 1, "type": "sType2"}],
+    variable_store={
+        ("ChargingStation", "Model", ""): "Commercial",
+        ("ChargingStation", "VendorName", ""): "Peblar",
+        ("ChargingStation", "SerialNumber", ""): "PBL00000002",
+        ("ChargingStation", "FirmwareVersion", ""): "1.5.0",
+        ("Heartbeat", "Interval", ""): "60",
+        ("EVSE", "Power", "1"): "22000",
+        ("EVSE", "SupplyPhases", "1"): "3",
+        ("Connector", "Type", "1"): "sType2",
+        ("SmartChargingCtrlr", "Enabled", ""): "true",
+        ("SmartChargingCtrlr", "Phases3to1Switch", ""): "false",
+        ("AuthCtrlr", "Enabled", ""): "true",
+        ("AuthCtrlr", "LocalAuthorizeOffline", ""): "true",
+        ("AuthCtrlr", "LocalPreAuthorize", ""): "true",
+        ("SampledDataCtrlr", "TxUpdatedInterval", ""): "30",
+        ("SampledDataCtrlr", "TxUpdatedMeasurands", ""): "Energy.Active.Import.Register,Power.Active.Import,Current.Import,SoC",
+        ("TxCtrlr", "StopTxOnInvalidId", ""): "true",
+        ("TxCtrlr", "StopTxOnEVSideDisconnect", ""): "true",
+    },
+)
