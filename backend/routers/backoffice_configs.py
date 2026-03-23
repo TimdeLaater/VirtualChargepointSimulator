@@ -76,9 +76,10 @@ async def test_backoffice_config(
         raise HTTPException(status_code=404, detail="Backoffice config not found")
     try:
         start = time.monotonic()
+        url = f"{config.ws_url}/VCPS-TEST"
         ws = await websockets.connect(
-            config.ws_url,
-            subprotocols=["ocpp2.0.1"],
+            url,
+            subprotocols=["ocpp2.0.1", "ocpp1.6"],
             open_timeout=5,
         )
         latency_ms = round((time.monotonic() - start) * 1000)

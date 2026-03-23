@@ -118,14 +118,17 @@ class ChargingStationV16(BaseChargingStation):
         asyncio.create_task(self._run())
 
     async def _run(self):
+        # Start the receive loop FIRST so responses can be routed
+        recv_task = asyncio.create_task(self._cp.start())
         try:
             await self._boot()
-            await self._cp.start()
+            await recv_task
         except websockets.exceptions.ConnectionClosed:
             await logger.ainfo("ws_closed", station_id=self.station_id)
         except Exception:
             await logger.aexception("ws_error", station_id=self.station_id)
         finally:
+            recv_task.cancel()
             self.connected = False
             self.booted = False
 
@@ -347,7 +350,11 @@ class ChargingStationV16(BaseChargingStation):
     async def send_raw(self, action: str, payload: dict) -> dict:
         if not self._cp:
             return {"error": "Not connected"}
-        response = await self._cp.call(call.Any(action=action, **payload))
+        # Look up the call class dynamically
+        call_cls = getattr(call, action, None)
+        if not call_cls:
+            return {"error": f"Unknown action: {action}"}
+        response = await self._cp.call(call_cls(**payload))
         return response.__dict__ if hasattr(response, "__dict__") else {}
 
     async def inject_fault(self, evse_id: int, connector_id: int, reason_code: str) -> None:
@@ -381,6 +388,62 @@ class _ChargePointHandler16(ChargePoint):
     def __init__(self, station_id: str, ws, station: ChargingStationV16):
         super().__init__(station_id, ws)
         self._station = station
+
+    async def call(self, payload, suppress=True, unique_id=None):
+        action = payload.__class__.__name__
+        msg_id = unique_id or str(uuid.uuid4())
+        if self._station._message_log:
+            await self._station._message_log.log(
+                direction="Outbox", action=action, message_id=msg_id,
+                payload=payload.__dict__ if hasattr(payload, "__dict__") else {},
+            )
+        response = await super().call(payload, suppress=suppress, unique_id=msg_id)
+        if self._station._message_log:
+            await self._station._message_log.log(
+                direction="Inbox", action=f"{action}Response", message_id=msg_id,
+                payload=response.__dict__ if hasattr(response, "__dict__") else {},
+            )
+        return response
+
+    async def route_message(self, raw_msg):
+        """Override to log CSMS-initiated messages."""
+        import json
+        try:
+            msg = json.loads(raw_msg)
+        except (json.JSONDecodeError, TypeError):
+            return await super().route_message(raw_msg)
+
+        if isinstance(msg, list) and len(msg) >= 3:
+            msg_type = msg[0]
+            if msg_type == 2:  # Call (CSMS → charger)
+                msg_id, action, payload = msg[1], msg[2], msg[3] if len(msg) > 3 else {}
+                if self._station._message_log:
+                    await self._station._message_log.log(
+                        direction="Inbox", action=action, message_id=msg_id,
+                        payload=payload,
+                    )
+
+        await super().route_message(raw_msg)
+
+    async def _send(self, message):
+        """Override to log outgoing responses to CSMS-initiated calls."""
+        import json
+        try:
+            msg = json.loads(message)
+        except (json.JSONDecodeError, TypeError):
+            return await super()._send(message)
+
+        if isinstance(msg, list) and len(msg) >= 2:
+            msg_type = msg[0]
+            if msg_type == 3:  # CallResult (charger → CSMS response)
+                msg_id, payload = msg[1], msg[2] if len(msg) > 2 else {}
+                if self._station._message_log:
+                    await self._station._message_log.log(
+                        direction="Outbox", action="Response", message_id=msg_id,
+                        payload=payload,
+                    )
+
+        await super()._send(message)
 
     @on("GetConfiguration")
     async def on_get_configuration(self, key=None, **kwargs):

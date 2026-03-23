@@ -5,6 +5,7 @@ from backend.simulator.charging_profiles import ChargingProfileStore
 from backend.simulator.charging_station_v16 import ChargingStationV16
 from backend.simulator.charging_station_v201 import ChargingStationV201
 from backend.simulator.evse import ConnectorState, EVSEState
+from backend.simulator.message_log import MessageRingBuffer
 from backend.simulator.variable_store import VariableStore
 
 logger = structlog.stdlib.get_logger()
@@ -91,6 +92,7 @@ class SimulatorEngine:
                 profile_store=profile_store,
             )
 
+        station._message_log = MessageRingBuffer(connection_id, station_id)
         self._stations[connection_id] = station
 
         await station.connect(ws_url, **credentials)

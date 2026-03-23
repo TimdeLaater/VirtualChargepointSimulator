@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from backend.simulator.charging_profiles import ChargingProfileStore
 from backend.simulator.evse import EVSEState
+from backend.simulator.message_log import MessageRingBuffer
 from backend.simulator.variable_store import VariableStore
 
 
@@ -26,6 +27,7 @@ class BaseChargingStation(ABC):
         self.connected = False
         self.booted = False
         self.seq_no = 0
+        self._message_log: MessageRingBuffer | None = None
 
     @property
     @abstractmethod

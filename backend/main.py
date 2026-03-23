@@ -17,20 +17,9 @@ def run_backend():
 
 
 def run_frontend():
-    from backend.config import settings
-
     subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "streamlit",
-            "run",
-            "frontend/app.py",
-            "--server.port",
-            str(settings.streamlit_port),
-            "--server.headless",
-            "true",
-        ],
+        ["npm", "run", "dev"],
+        cwd="frontend",
         check=True,
     )
 
@@ -45,8 +34,8 @@ def run_dev():
     frontend_proc = None
     try:
         frontend_proc = subprocess.Popen(
-            [sys.executable, "-m", "streamlit", "run", "frontend/app.py",
-             "--server.port", str(settings.streamlit_port), "--server.headless", "true"],
+            ["npm", "run", "dev"],
+            cwd="frontend",
         )
         while True:
             if backend_proc.poll() is not None:

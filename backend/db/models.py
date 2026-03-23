@@ -52,10 +52,10 @@ class Connection(Base):
     name: Mapped[str] = mapped_column(Text)
     station_id: Mapped[str] = mapped_column(Text)
     charger_config_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("charger_configs.id")
+        UUID(as_uuid=True), ForeignKey("charger_configs.id", ondelete="CASCADE")
     )
     backoffice_config_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("backoffice_configs.id")
+        UUID(as_uuid=True), ForeignKey("backoffice_configs.id", ondelete="CASCADE")
     )
     basic_auth_user: Mapped[str | None] = mapped_column(Text, nullable=True)
     basic_auth_password: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -77,7 +77,7 @@ class Session(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     connection_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("connections.id")
+        UUID(as_uuid=True), ForeignKey("connections.id", ondelete="CASCADE")
     )
     station_id: Mapped[str] = mapped_column(Text)
     evse_id: Mapped[int] = mapped_column(Integer)
@@ -98,10 +98,10 @@ class MessageLog(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     connection_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("connections.id")
+        UUID(as_uuid=True), ForeignKey("connections.id", ondelete="CASCADE")
     )
     session_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("sessions.id"), nullable=True
+        UUID(as_uuid=True), ForeignKey("sessions.id", ondelete="SET NULL"), nullable=True
     )
     station_id: Mapped[str] = mapped_column(Text)
     direction: Mapped[str] = mapped_column(Text)

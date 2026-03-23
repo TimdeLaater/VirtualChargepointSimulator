@@ -10,20 +10,21 @@ docker compose up postgres -d
 
 # Install dependencies
 uv sync
+cd frontend && npm install && cd ..
 
 # Run both backend + frontend
 uv run vcps-dev
 ```
 
 - **Backend (FastAPI):** http://localhost:8000
-- **Frontend (Streamlit):** http://localhost:8501
+- **Frontend (Vue):** http://localhost:5173
 - **API docs:** http://localhost:8000/docs
 
 ## Run individually
 
 ```bash
 uv run vcps-backend     # FastAPI on :8000
-uv run vcps-frontend    # Streamlit on :8501
+cd frontend && npm run dev   # Vue on :5173
 ```
 
 ## Project structure
@@ -41,10 +42,12 @@ VirtualChargepointSimulator/
 │   ├── schemas/            # Pydantic request/response schemas
 │   ├── simulator/          # OCPP simulator engine
 │   └── presets/            # Charger manufacturer presets
-├── frontend/
-│   └── app.py              # Streamlit UI (talks to backend via httpx)
+├── frontend/               # Vue 3 + TypeScript + Vite + Tailwind CSS
+│   ├── src/
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.ts
 ├── tests/
-├── main.py                 # Entry points (backend / frontend / dev)
 ├── docker-compose.yml
 ├── Dockerfile
 └── pyproject.toml
@@ -54,7 +57,7 @@ VirtualChargepointSimulator/
 
 - **Python 3.13** / uv
 - **FastAPI** + uvicorn — REST control plane
-- **Streamlit** — dev UI
+- **Vue 3** + TypeScript + Vite + Tailwind CSS — frontend
 - **OCPP** — `mobilityhouse/ocpp` library (2.0.1)
 - **PostgreSQL** + SQLAlchemy 2 async + Alembic
 - **structlog** — structured JSON logging

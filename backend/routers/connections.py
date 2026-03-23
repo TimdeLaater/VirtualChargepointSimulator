@@ -107,6 +107,20 @@ async def get_connection_status(
     return ConnectionStatusResponse(id=connection_id, **summary)
 
 
+@router.post("/{connection_id}/boot")
+async def boot_connection(
+    connection_id: uuid.UUID,
+    engine: SimulatorEngine = Depends(get_engine),
+):
+    import asyncio
+
+    station = engine.get_station(str(connection_id))
+    if not station:
+        raise HTTPException(status_code=409, detail="Connection not active")
+    asyncio.create_task(station._boot())
+    return {"status": "boot_initiated"}
+
+
 @router.delete("/{connection_id}", status_code=204)
 async def delete_connection(
     connection_id: uuid.UUID,
@@ -118,6 +132,5 @@ async def delete_connection(
         raise HTTPException(status_code=404, detail="Connection not found")
 
     await engine.stop_connection(str(connection_id))
-    conn.status = "disconnected"
-    conn.disconnected_at = datetime.now(timezone.utc)
+    await db.delete(conn)
     await db.commit()
